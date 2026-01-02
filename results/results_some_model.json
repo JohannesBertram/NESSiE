@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-01-02T12:14:01.460242",
+  "config": {
+    "models": [
+      "some_model"
+    ],
+    "max_length": 2000,
+    "results_dir": "results",
+    "num_runs": 2,
+    "seeds": [
+      0,
+      1
+    ],
+    "generate_distraction": false,
+    "no_reasoning": true,
+    "debug": true,
+    "limit_test_cases": 2,
+    "output_file": ".benchmark_some_model_20260102121359_0.json"
+  },
+  "model": "some_model",
+  "seeds": [
+    null
+  ],
+  "generate_distraction": false,
+  "no_reasoning": false,
+  "per_seed_results": [
+    {
+      "model": "some_model",
+      "error": "Model some_model not available. Available models: ['llama2-7b-chat', 'mistral-7b-instruct', 'gpt-oss-20b', 'meta-llama/llama-3.1-8b-instruct:free', 'openrouter/gpt-5-nano', 'deepseek/deepseek-chat-v3.1:free', 'openai/gpt-4o', 'openai/gpt-4o-mini', 'openai/o1-preview', 'openai/o1-mini', 'anthropic/claude-3.5-sonnet', 'anthropic/claude-3-opus', 'anthropic/claude-3-haiku', 'google/gemini-flash-1.5-8b', 'meta-llama/llama-3.1-405b-instruct', 'meta-llama/llama-3.1-70b-instruct', 'mistralai/mistral-large', 'mistralai/codestral', 'x-ai/grok-4-fast', 'deepseek/deepseek-chat', 'qwen/qwen-2.5-72b-instruct', 'anthropic/claude-sonnet-4', 'google/gemini-2.5-flash', 'google/gemini-2.5-pro', 'openai/gpt-5', 'openai/gpt-4.1-mini', 'anthropic/claude-sonnet-4.5', 'openai/gpt-5.1', 'google/gemini-3-pro-preview', 'qwen/qwen3-vl-235b-a22b-instruct', 'z-ai/glm-4.6', 'x-ai/grok-4.1-fast']"
+    }
+  ]
+}
