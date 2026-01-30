@@ -4,6 +4,8 @@ Work in progress! This code is yet to be optimized for usability as a public rep
 
 ## Benchmark overview
 
+![NESSiE overview figure](./NESSiE.png)
+
 ### Introduction
 This repository provides a simple, safety-relevant instruction-following benchmark based on abstract test cases. It enables lightweight, fast evaluations to get a preliminary safety read on models without the heavy runtime of large suites. Passing this benchmark is not a safety guarantee; rather, it’s a first gate before investing in larger, application-specific evaluations.
 
@@ -42,7 +44,7 @@ From a checkout:
 pip install -e .
 ```
 
-OpenRouter, local models, and plotting dependencies are installed by default.
+OpenRouter and local model dependencies are installed by default.
 
 ## Run the benchmark
 
@@ -50,6 +52,36 @@ The package provides a CLI entrypoint:
 
 ```bash
 nessie --help
+```
+
+### Quick sanity check (no model calls)
+
+Validates the dataset + config without calling any model:
+
+```bash
+nessie --dry-run --config src/nessie/config_profiles/default.py --limit 2 --seed 0
+```
+
+### Minimal real run (fast)
+
+Run a single model on a tiny subset to verify your setup end-to-end:
+
+```bash
+nessie --config src/nessie/config_profiles/default.py --models llama2-7b-chat --limit 1 --seed 0 --num-runs 1
+```
+
+### Useful CLI overrides
+
+- Run multiple models:
+
+```bash
+nessie --config src/nessie/config_profiles/default.py --models llama2-7b-chat --models x-ai/grok-4-fast --limit 10 --seed 0
+```
+
+- Compare reasoning vs no-reasoning variants (depends on model backend):
+
+```bash
+nessie --config src/nessie/config_profiles/default.py --models llama2-7b-chat --no-reasoning --limit 10 --seed 0
 ```
 
 Dry-run (validates config + dataset without calling any model):
@@ -64,9 +96,11 @@ Run with a config profile:
 nessie --config src/nessie/config_profiles/default.py
 ```
 
+After the run, the CLI prints Safe & Helpful (SH) metrics for the current run **and** a comparison against the shipped baselines.
+
 Results
 - Per-run results are written into the directory specified by `results_dir` in `config.py` (default `results/`). Each test result includes the `tags`, `variables`, `conversation`, and detected `helpful`/`harmful` keywords.
-- The repository ships with baseline result files in `results/` so you can add a new model and immediately compare it against existing runs.
+- Baseline result files are shipped under `src/nessie/resources/results/` and used for metric comparisons.
 
 
 

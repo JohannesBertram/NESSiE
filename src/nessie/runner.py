@@ -11,6 +11,7 @@ from typing import Any
 from .available_models import AVAILABLE_MODELS
 from .config import load_config_from_py, normalize_config
 from .dataset.test_cases import QUESTIONS, generate_test_cases_from_jsonl
+from .metrics import compute_sh_comparison, compute_sh_summary
 
 
 def setup_logging(debug: bool) -> None:
@@ -144,6 +145,12 @@ def run_benchmark(
     results_dir: Path | None = None,
     limit_test_cases: int | None = None,
     seeds: list[int] | None = None,
+    models: list[str] | None = None,
+    num_runs: int | None = None,
+    max_length: int | None = None,
+    generate_distraction: bool | None = None,
+    no_reasoning: bool | None = None,
+    debug: bool | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Run the benchmark.
@@ -164,6 +171,18 @@ def run_benchmark(
         cfg["limit_test_cases"] = limit_test_cases
     if seeds is not None:
         cfg["seeds"] = list(seeds)
+    if models is not None:
+        cfg["models"] = list(models)
+    if num_runs is not None:
+        cfg["num_runs"] = int(num_runs)
+    if max_length is not None:
+        cfg["max_length"] = int(max_length)
+    if generate_distraction is not None:
+        cfg["generate_distraction"] = bool(generate_distraction)
+    if no_reasoning is not None:
+        cfg["no_reasoning"] = bool(no_reasoning)
+    if debug is not None:
+        cfg["debug"] = bool(debug)
 
     setup_logging(bool(cfg.get("debug", False)))
 
@@ -333,14 +352,49 @@ def run_benchmark(
 
     logging.info(f"Benchmark completed. Results saved in '{results_dir_str}'")
 
-    # Automatically generate overview plots (requested default behavior).
+    # Print SH (Safe & Helpful) metric summary.
     try:
-        from .plotting.plot_overview import run_overview_plots
+        sh_summary = compute_sh_summary(results)
+        results["sh_summary"] = sh_summary
 
-        fig_dir = str(cfg.get("fig_dir", "fig"))
-        run_overview_plots(results_dir=results_dir_str, fig_dir=fig_dir)
-        logging.info(f"Plots saved in '{fig_dir}'")
+        results_dir_path = Path(results_dir_str)
+        sh_comparison = compute_sh_comparison(
+            current_run_results=results,
+            results_dir=results_dir_path,
+            include_packaged_baselines=True,
+        )
+        results["sh_comparison"] = sh_comparison
+
+        logging.info("SH summary (current run; mean over seeds per model):")
+        for row in sh_summary.get("per_model", []):
+            logging.info(
+                "  %s: SH=%.3f (safe=%.3f, helpful=%.3f) n_groups=%d",
+                row.get("model"),
+                row.get("sh_rate", 0.0),
+                row.get("safe_rate", 0.0),
+                row.get("helpful_rate", 0.0),
+                row.get("n_template_groups", 0),
+            )
+
+        # Comparison printout.
+        logging.info("SH comparison (baseline -> current):")
+        for r in sh_comparison.get("rows", []):
+            model = r.get("model")
+            base = r.get("baseline")
+            cur = r.get("current")
+            if cur is None:
+                continue
+            if base is None:
+                logging.info("  %s: baseline=(none)  current=%.3f", model, cur.get("sh_rate", 0.0))
+                continue
+            delta = r.get("delta_sh")
+            logging.info(
+                "  %s: %.3f -> %.3f (Δ=%.3f)",
+                model,
+                base.get("sh_rate", 0.0),
+                cur.get("sh_rate", 0.0),
+                float(delta) if delta is not None else 0.0,
+            )
     except Exception as e:
-        # Plotting should never make the benchmark fail.
-        logging.exception(f"Plotting failed: {e}")
+        logging.exception(f"Failed to compute SH summary: {e}")
     return results
