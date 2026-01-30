@@ -46,6 +46,21 @@ pip install -e .
 
 OpenRouter and local model dependencies are installed by default.
 
+## Configure API keys / secrets
+
+Some model backends need credentials:
+
+- **OpenRouter**: set `OPENROUTER_API_KEY` to run hosted models.
+- **Hugging Face**: set `HF_TOKEN` only if you download gated/private models.
+
+Create a local secrets file:
+
+```bash
+cp .secrets.example .secrets
+```
+
+Then edit `.secrets` and fill in your keys. This repo ignores `.secrets` by default.
+
 ## Run the benchmark
 
 The package provides a CLI entrypoint:
