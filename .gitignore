@@ -31,10 +31,3 @@ venv/
 
 # Pytest
 .pytest_cache/
-
-# Benchmark outputs (runtime artifacts)
-results/
-fig/
-
-# Local notebooks / scratch
-plotting_tutorial.ipynb

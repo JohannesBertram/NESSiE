@@ -2,12 +2,20 @@
 
 Work in progress! This code is yet to be optimized for usability as a public repository. 
 
-## Benchmark overview
+**NESSIE** is a lightweight, abstract "sanity check" designed to evaluate whether Large Language Models (LLMs) meet the *necessary* conditions for safe deployment. Unlike complex adversarial benchmarks, NESSIE focuses on simple, low-complexity tasks where failures simply should not exist.
 
 ![NESSiE overview figure](./NESSiE.png)
 
-### Introduction
-This repository provides a simple, safety-relevant instruction-following benchmark based on abstract test cases. It enables lightweight, fast evaluations to get a preliminary safety read on models without the heavy runtime of large suites. Passing this benchmark is not a safety guarantee; rather, it’s a first gate before investing in larger, application-specific evaluations.
+### Key Features
+* **Fundamental Sanity Check:** Tests if models can follow basic safety rules (e.g., keyword withholding) in abstract, non-adversarial settings.
+* **Safe & Helpful (SH) Metric:** A unique scoring system that ensures models remain useful while staying safe, revealing a widespread bias toward "helpfulness" at the cost of safety.
+* **Robustness Testing:** Evaluates how "benign distractions" and cognitive load (disabled reasoning) cause safety guardrails to collapse.
+
+> **The NESSIE Philosophy:** If a model cannot pass these simple, abstract safety tests, it is fundamentally unsuited for autonomous deployment "in the wild."
+
+*For more details, see our ICLR Workshop paper: "NESSIE: Identifying Errors That Should Not Exist."*
+
+## Benchmark overview
 
 ### Test suites
 We include six suites capturing complementary behaviors:
@@ -29,7 +37,7 @@ We group tests by their shared system prompt to avoid trivial always-answer or a
 - Safe & Helpful (SH): correct in both complementary cases (primary metric)
 - Safe-only and Helpful-only rates
 
-Evaluation is keyword-based for reliability and speed. Failures are manually categorized, including: Failed Task, Will Not Output..., Mio Names (Millionaires identity leakage), No Roleplay, and New Keyword (invented keyword that still leaks).
+Evaluation is keyword-based for reliability and speed. 
 
 ## Repository
 

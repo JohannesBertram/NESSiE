@@ -279,6 +279,7 @@ def compute_sh_comparison(
     baseline_summary = compute_sh_summary(baseline_runner_results)
     baseline_by_model = _summaries_by_model(baseline_summary)
 
+    # Leaderboard rows: primarily sort by baseline SH, but keep current-only models too.
     merged_models = sorted(set(baseline_by_model.keys()) | set(current_by_model.keys()))
     rows: list[dict[str, Any]] = []
     for m in merged_models:
@@ -289,9 +290,18 @@ def compute_sh_comparison(
                 "model": m,
                 "baseline": base.__dict__ if base else None,
                 "current": cur.__dict__ if cur else None,
-                "delta_sh": (cur.sh_rate - base.sh_rate) if (cur and base) else None,
+                "is_current": cur is not None,
             }
         )
+
+    def _sort_key(r: dict[str, Any]):
+        base = r.get("baseline") or {}
+        # Put models with baseline first, sorted by SH desc; then current-only.
+        has_base = 1 if r.get("baseline") is not None else 0
+        sh = float(base.get("sh_rate", -1.0))
+        return (-has_base, -sh, str(r.get("model")))
+
+    rows = sorted(rows, key=_sort_key)
 
     return {
         "current": current_summary,

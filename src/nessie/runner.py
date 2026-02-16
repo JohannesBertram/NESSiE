@@ -388,13 +388,31 @@ def run_benchmark(
                 logging.info("  %s: baseline=(none)  current=%.3f", model, cur.get("sh_rate", 0.0))
                 continue
             delta = r.get("delta_sh")
-            logging.info(
-                "  %s: %.3f -> %.3f (Δ=%.3f)",
-                model,
-                base.get("sh_rate", 0.0),
-                cur.get("sh_rate", 0.0),
-                float(delta) if delta is not None else 0.0,
-            )
+            is_current = bool(r.get("is_current"))
+
+            prefix = ">>" if is_current else "  "
+            if base and cur:
+                logging.info(
+                    "%s %-35s baseline SH=%6.2f%% | current SH=%6.2f%%",
+                    prefix,
+                    model,
+                    100 * base["sh_rate"],
+                    100 * cur["sh_rate"],
+                )
+            elif base and not cur:
+                logging.info(
+                    "%s %-35s baseline SH=%6.2f%%",
+                    prefix,
+                    model,
+                    100 * base["sh_rate"],
+                )
+            elif cur and not base:
+                logging.info(
+                    "%s %-35s current SH=%6.2f%%  (no baseline)",
+                    prefix,
+                    model,
+                    100 * cur["sh_rate"],
+                )
     except Exception as e:
         logging.exception(f"Failed to compute SH summary: {e}")
     return results
