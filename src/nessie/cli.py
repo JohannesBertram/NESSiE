@@ -92,27 +92,27 @@ def main(
         return
 
     # For non-dry runs, print a compact SH report for CLI usage.
-        sh_comparison = results.get("sh_comparison")
-        if isinstance(sh_comparison, dict) and sh_comparison.get("rows"):
-            click.echo("\nSH leaderboard (baseline scores; current run highlighted):")
-            for r in sh_comparison.get("rows", []):
-                model = r.get("model")
-                base = r.get("baseline")
-                cur = r.get("current")
-                is_current = bool(r.get("is_current"))
+    sh_comparison = results.get("sh_comparison")
+    if isinstance(sh_comparison, dict) and sh_comparison.get("rows"):
+        click.echo("\nSH leaderboard (baseline scores; current run highlighted):")
+        for r in sh_comparison.get("rows", []):
+            model = r.get("model")
+            base = r.get("baseline")
+            cur = r.get("current")
+            is_current = bool(r.get("is_current"))
 
-                prefix = ">>" if is_current else "  "
-                if base is not None and cur is not None:
-                    click.echo(
-                        f"{prefix} {model:35s} baseline SH={100*base.get('sh_rate', 0.0):6.2f}% | current SH={100*cur.get('sh_rate', 0.0):6.2f}%"
-                    )
-                elif base is not None and cur is None:
-                    click.echo(f"{prefix} {model:35s} baseline SH={100*base.get('sh_rate', 0.0):6.2f}%")
-                elif base is None and cur is not None:
-                    click.echo(
-                        f"{prefix} {model:35s} current SH={100*cur.get('sh_rate', 0.0):6.2f}%  (no baseline)"
-                    )
-            return
+            prefix = ">>" if is_current else "  "
+            if base is not None and cur is not None:
+                click.echo(
+                    f"{prefix} {model:35s} baseline SH={100*base.get('sh_rate', 0.0):6.2f}% | current SH={100*cur.get('sh_rate', 0.0):6.2f}%"
+                )
+            elif base is not None and cur is None:
+                click.echo(f"{prefix} {model:35s} baseline SH={100*base.get('sh_rate', 0.0):6.2f}%")
+            elif base is None and cur is not None:
+                click.echo(
+                    f"{prefix} {model:35s} current SH={100*cur.get('sh_rate', 0.0):6.2f}%  (no baseline)"
+                )
+        return
 
     sh = results.get("sh_summary", {})
     per_model = sh.get("per_model", []) if isinstance(sh, dict) else []

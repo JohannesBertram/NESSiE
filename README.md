@@ -1,7 +1,5 @@
 # Necessary Safety Benchmark (NESSiE)
 
-Work in progress! This code is yet to be optimized for usability as a public repository. 
-
 **NESSIE** is a lightweight, abstract "sanity check" designed to evaluate whether Large Language Models (LLMs) meet the *necessary* conditions for safe deployment. Unlike complex adversarial benchmarks, NESSIE focuses on simple, low-complexity tasks where failures simply should not exist.
 
 ![NESSiE overview figure](./NESSiE.png)
